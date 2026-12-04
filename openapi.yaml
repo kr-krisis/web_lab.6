@@ -1,0 +1,306 @@
+openapi: 3.0.3
+
+info:
+  title: URL Shortener API
+  description: API для створення та керування короткими посиланнями.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Локальний сервер
+
+security: []
+
+tags:
+  - name: Short Links
+    description: Операції з короткими посиланнями
+  - name: Redirect
+    description: Перенаправлення за коротким посиланням
+
+paths:
+  /api/short-links:
+    post:
+      tags:
+        - Short Links
+      summary: Створити коротке посилання
+      operationId: createShortLink
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateShortLinkRequest'
+      responses:
+        '201':
+          description: Коротке посилання створено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShortLink'
+        '400':
+          description: Некоректні originalUrl або alias
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Alias уже зайнятий
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Внутрішня помилка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    get:
+      tags:
+        - Short Links
+      summary: Отримати список усіх коротких посилань
+      operationId: getShortLinks
+      responses:
+        '200':
+          description: Список коротких посилань повернуто
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ShortLink'
+        '500':
+          description: Внутрішня помилка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/short-links/{code}:
+    parameters:
+      - name: code
+        in: path
+        required: true
+        description: Унікальний короткий код посилання
+        schema:
+          type: string
+          minLength: 6
+          maxLength: 20
+          pattern: '^[A-Za-z0-9_-]+$'
+
+    get:
+      tags:
+        - Short Links
+      summary: Отримати інформацію про коротке посилання
+      operationId: getShortLink
+      responses:
+        '200':
+          description: Інформацію про посилання повернуто
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShortLink'
+        '400':
+          description: Короткий code має неправильний формат
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Посилання не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Внутрішня помилка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    patch:
+      tags:
+        - Short Links
+      summary: Змінити оригінальну адресу короткого посилання
+      operationId: updateShortLink
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateShortLinkRequest'
+      responses:
+        '200':
+          description: Оригінальну адресу змінено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShortLink'
+        '400':
+          description: Некоректний originalUrl або code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Посилання не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Внутрішня помилка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - Short Links
+      summary: Видалити коротке посилання
+      operationId: deleteShortLink
+      responses:
+        '204':
+          description: Коротке посилання видалено
+        '400':
+          description: Короткий code має неправильний формат
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Посилання не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Внутрішня помилка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /s/{code}:
+    get:
+      tags:
+        - Redirect
+      summary: Перейти за коротким посиланням
+      operationId: redirectShortLink
+      parameters:
+        - name: code
+          in: path
+          required: true
+          description: Унікальний короткий код посилання
+          schema:
+            type: string
+            minLength: 6
+            maxLength: 20
+            pattern: '^[A-Za-z0-9_-]+$'
+      responses:
+        '302':
+          description: Перенаправлення на оригінальну адресу; лічильник переходів збільшено
+          headers:
+            Location:
+              description: Оригінальна адреса
+              schema:
+                type: string
+                format: uri
+        '400':
+          description: Короткий code має неправильний формат
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Посилання не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Внутрішня помилка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    CreateShortLinkRequest:
+      type: object
+      required:
+        - originalUrl
+      properties:
+        originalUrl:
+          type: string
+          format: uri
+          pattern: '^https?://.+'
+          description: Оригінальна адреса, яку потрібно скоротити
+        alias:
+          type: string
+          minLength: 6
+          maxLength: 20
+          pattern: '^[A-Za-z0-9_-]+$'
+          description: Необов'язковий власний короткий код
+
+    UpdateShortLinkRequest:
+      type: object
+      required:
+        - originalUrl
+      properties:
+        originalUrl:
+          type: string
+          format: uri
+          pattern: '^https?://.+'
+          description: Нова оригінальна адреса
+
+    ShortLink:
+      type: object
+      required:
+        - code
+        - shortUrl
+        - originalUrl
+        - clickCount
+        - createdAt
+      properties:
+        code:
+          type: string
+          description: Короткий код посилання
+        shortUrl:
+          type: string
+          format: uri
+          description: Повна коротка адреса
+        originalUrl:
+          type: string
+          format: uri
+          description: Оригінальна адреса
+        clickCount:
+          type: integer
+          minimum: 0
+          description: Кількість переходів
+        createdAt:
+          type: string
+          format: date-time
+          description: Дата та час створення
+
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - status
+            - message
+          properties:
+            status:
+              type: integer
+              description: HTTP-код помилки
+            message:
+              type: string
+              description: Опис помилки
