@@ -1,16 +1,20 @@
 openapi: 3.0.3
 
+# Об'єкт
 info:
+  # Властивості
   title: URL Shortener API
-  description: API для створення та керування короткими посиланнями.
+  description: API для створення та підрахунку переходів у коротких посиланнями.
   version: 1.0.0
 
 servers:
+  # Початок елементу списку
   - url: http://localhost:8080
     description: Локальний сервер
 
 security: []
 
+# Групування операцій оголошення
 tags:
   - name: Short Links
     description: Операції з короткими посиланнями
