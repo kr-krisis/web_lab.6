@@ -1,0 +1,110 @@
+
+# 1. POST /api/short-links — створення посилання (201)
+curl -X 'POST' \
+  'http://localhost:8080/api/short-links' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://www.google.com"
+}'
+
+# 2. POST /api/short-links — некоректна URL-адреса (400)
+curl -X 'POST' \
+  'http://localhost:8080/api/short-links' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "це-не-посилання"
+}'
+
+# 3. POST /api/short-links — alias вже існує (409)
+curl -X 'POST' \
+  'http://localhost:8080/api/short-links' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://www.youtube.com",
+  "alias": "mytest123"
+}'
+
+# 4. GET /api/short-links — отримання всіх посилань (200)
+curl -X 'GET' \
+  'http://localhost:8080/api/short-links' \
+  -H 'accept: */*'
+
+# 5. GET /api/short-links/{code} — отримання посилання (200)
+curl -X 'GET' \
+  'http://localhost:8080/api/short-links/nPIn6J8V' \
+  -H 'accept: */*'
+
+# 6. GET /api/short-links/{code} — неправильний формат code (400)
+curl -X 'GET' \
+  'http://localhost:8080/api/short-links/abc' \
+  -H 'accept: */*'
+
+# 7. GET /api/short-links/{code} — посилання не знайдено (404)
+curl -X 'GET' \
+  'http://localhost:8080/api/short-links/abcdef' \
+  -H 'accept: */*'
+
+# 8. PATCH /api/short-links/{code} — зміна URL (200)
+curl -X 'PATCH' \
+  'http://localhost:8080/api/short-links/nPIn6J8V' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://www.youtube.com"
+}'
+
+# 9. PATCH /api/short-links/{code} — некоректний URL (400)
+curl -X 'PATCH' \
+  'http://localhost:8080/api/short-links/nPIn6J8V' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "це-не-посилання"
+}'
+
+# 10. PATCH /api/short-links/{code} — посилання не знайдено (404)
+curl -X 'PATCH' \
+  'http://localhost:8080/api/short-links/abcdef' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://www.google.com"
+}'
+
+# 11. DELETE /api/short-links/{code} — видалення (204)
+curl -X 'DELETE' \
+  'http://localhost:8080/api/short-links/nPIn6J8V' \
+  -H 'accept: */*'
+
+# 12. DELETE /api/short-links/{code} — неправильний формат code (400)
+curl -X 'DELETE' \
+  'http://localhost:8080/api/short-links/abc' \
+  -H 'accept: */*'
+
+# 13. DELETE /api/short-links/{code} — посилання не знайдено (404)
+curl -X 'DELETE' \
+  'http://localhost:8080/api/short-links/abcdef' \
+  -H 'accept: */*'
+
+# 14. GET /s/{code} — перенаправлення (302)
+curl -i -X 'GET' \
+  'http://localhost:8080/s/mytest123' \
+  -H 'accept: */*'
+
+# 15. GET /s/{code} — неправильний формат code (400)
+curl -X 'GET' \
+  'http://localhost:8080/s/abc' \
+  -H 'accept: */*'
+
+# 16. GET /s/{code} — посилання не знайдено (404)
+curl -X 'GET' \
+  'http://localhost:8080/s/abcdef' \
+  -H 'accept: */*'
+
+# 17. GET /api/short-links — помилка підключення до БД (500)
+curl -X 'GET' \
+  'http://localhost:8080/api/short-links' \
+  -H 'accept: */*'
